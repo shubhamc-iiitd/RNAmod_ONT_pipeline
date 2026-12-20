@@ -1,0 +1,13 @@
+name: rnamod-ont
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - nextflow
+  - samtools
+  - minimap2
+  - ont-modkit
+  - matplotlib
+  # Dorado is distributed by ONT, not via bioconda:
+  # https://github.com/nanoporetech/dorado/releases

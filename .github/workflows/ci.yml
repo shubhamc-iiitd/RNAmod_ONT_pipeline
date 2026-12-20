@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  stub-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Nextflow
+        run: |
+          curl -s https://get.nextflow.io | bash
+          sudo mv nextflow /usr/local/bin/
+
+      - name: Create toy inputs (no external tools needed for a stub run)
+        run: |
+          python test/make_toy_data.py
+          mkdir -p assets/test/reads
+          touch assets/test/reads/control.bam assets/test/reads/treated.bam
+
+      - name: Nextflow stub run
+        run: nextflow run main.nf -profile test -stub-run -ansi-log false

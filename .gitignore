@@ -1,0 +1,20 @@
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+.nf-test/
+
+# Pipeline output
+results/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local sequencing data (never commit reads or references)
+resources/
+assets/ref/*
+!assets/ref/.gitkeep
+
+# Generated toy data (recreate with ./test/make_toy_data.sh)
+assets/test/
