@@ -151,8 +151,8 @@ All defaults live in the `params` block of `nextflow.config`.
 | `fasta`              | `assets/ref/transcriptome.fa`    | Reference FASTA.                                               |
 | `gtf`                | `assets/ref/transcriptome.gtf`   | Matching annotation.                                           |
 | `comparisons`        | `assets/comparisons.csv`        | Differential comparisons; empty string skips them.             |
-| `dorado_model`       | `rna004_130bps_sup@v5.0.0`       | Basecalling model. `dorado basecaller --list-models` lists yours.|
-| `modified_bases`     | `m6A_DRACH`                     | Modified-base model used during basecalling. Empty = none.      |
+| `dorado_model`       | `rna004_130bps_sup@v6.0.0`       | Basecalling model. `dorado basecaller --list-models` lists yours.|
+| `modified_bases`     | `m6A_DRACH`                     | Modified-base model(s), space separated. Empty = none.          |
 | `basecall_extra`     | `''`                            | Extra `dorado basecaller` arguments.                            |
 | `align_extra`        | `''`                            | Extra `dorado aligner` arguments.                               |
 | `modkit_opts`        | `''`                            | Extra `modkit pileup` arguments (e.g. `--modified-bases m6A`).   |
@@ -247,13 +247,30 @@ plumbing in seconds. CI runs exactly this.
 
 ## Adapting to other modification types
 
-`modkit_opts` is the switch:
+Dorado's RNA004 models can call several RNA modifications. The names below
+come from the official [Dorado models list](https://software-docs.nanoporetech.com/dorado/latest/models/list)
+and [modifications page](https://software-docs.nanoporetech.com/dorado/latest/basecaller/mods) -
+ONT adds models often, so check those pages (or `dorado download --list`).
 
-| Modification | Dorado modified-base model | `modkit_opts` |
-|---|---|---|
-| m6A | `m6A_DRACH` (RNA004) | `--modified-bases m6A` |
-| m5C | `m5C` where available | `--modified-bases 5mC` |
-| Pseudouridine | pseudoU models where available | `--modified-bases <code>` |
+| Modification | SAM code | Dorado model name | In RNA004 v6 |
+|---|---|---|---|
+| m6A | `A+a` | `m6A_DRACH` (or `m6A` all-context) | sup + hac |
+| m5C | `C+m` | `m5C` | sup + hac |
+| pseudouridine (Psi) | `T+17802` | `pseU` | sup + hac |
+| inosine | `A+17596` | `inosine_m6A` | sup + hac |
+| 2'-O-methyl-C | `C+19228` | `m5C_2OmeC` | sup |
+| 2'-O-methyl-A | `A+69426` | `inosine_m6A_2OmeA` | sup |
+| 2'-O-methyl-U | `T+19227` | `pseU_2OmeU` | sup |
+| 2'-O-methyl-G | `G+19229` | `2OmeG` | sup |
+
+Set `modified_bases` in the config to one or more model names, space
+separated, for example `'m5C pseU'`. Only one modification model per canonical
+base can be active at once.
+
+Downstream, `modkit_opts` is optional: leave it empty to report every
+modification present in the BAM, or restrict it with `--modified-bases`, e.g.
+`--modified-bases m6A` (modkit uses long names such as `m6A` and `5mC`; for
+codes it does not know, use `<base>:<code>` or drop the filter).
 
 Notes:
 
