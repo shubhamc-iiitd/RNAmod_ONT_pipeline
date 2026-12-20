@@ -18,3 +18,6 @@ assets/ref/*
 
 # Generated toy data (recreate with ./test/make_toy_data.sh)
 assets/test/
+
+# R session junk
+.Rhistory

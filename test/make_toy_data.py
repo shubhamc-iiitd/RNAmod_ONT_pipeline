@@ -175,10 +175,10 @@ def main():
                         )
 
     with open(os.path.join(ROOT, "assets", "test", "samplesheet.csv"), "w") as out:
-        out.write("sample,bam,pod5,aligned\n")
+        out.write("sample,data,aligned\n")
         for sample in SAMPLES:
             out.write(
-                f"{sample},assets/test/reads/{sample}.bam,,true\n"
+                f"{sample},assets/test/reads/{sample}.bam,true\n"
             )
 
     with open(os.path.join(ROOT, "assets", "test", "comparisons.csv"), "w") as out:

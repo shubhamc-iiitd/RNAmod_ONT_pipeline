@@ -33,21 +33,51 @@ workflow {
     }
 
     // ------------------------------------------------------------------
-    // One tuple per sample: (sample, bam, pod5, already_aligned)
-    // Empty strings mean "not provided".
+    // Samplesheet -> one tuple per sample: (sample, bam, pod5, aligned)
+    //
+    // Two layouts are accepted (see assets/samplesheet.csv):
+    //   sample,data,aligned       data = a BAM file OR a POD5 directory
+    //   sample,bam,pod5,aligned   explicit, for samples with both sources
     // ------------------------------------------------------------------
     reads = Channel.fromPath(params.samplesheet)
         .splitCsv(header: true)
         .map { row ->
+            def sample = row.sample?.trim()
+            if (!sample) {
+                throw new IllegalArgumentException(
+                    "Samplesheet row without a 'sample' name: ${row}"
+                )
+            }
+
+            def bam = row.bam ? file(row.bam) : ''
+            def pod5 = row.pod5 ? file(row.pod5) : ''
+
+            if (row.data) {
+                def data = file(row.data)
+                if (data.isDirectory()) {
+                    pod5 = data
+                } else if (data.name.toLowerCase().endsWith('.bam')) {
+                    bam = data
+                } else {
+                    throw new IllegalArgumentException(
+                        "Sample '${sample}': the 'data' column must point to a " +
+                        "BAM file or a POD5 directory, got '${row.data}'"
+                    )
+                }
+            }
+
+            if (!bam && !pod5) {
+                throw new IllegalArgumentException(
+                    "Sample '${sample}': no reads given. Put a BAM file or POD5 " +
+                    "directory in the 'data' column (or use 'bam'/'pod5' columns)."
+                )
+            }
+
             def aligned = (row.aligned ?: 'false')
                 .toString()
                 .toLowerCase() in ['true', '1', 'yes']
-            tuple(
-                row.sample,
-                row.bam ? file(row.bam) : '',
-                row.pod5 ? file(row.pod5) : '',
-                aligned
-            )
+
+            tuple(sample, bam, pod5, aligned)
         }
 
     // Samples with POD5 files are basecalled first.

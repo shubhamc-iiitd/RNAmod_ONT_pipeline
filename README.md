@@ -19,6 +19,7 @@ process lives in `modules/local/`, the analysis helpers are plain Python in
 ## Contents
 
 - [Quick start](#quick-start)
+- [What goes in and what comes out](docs/inputs-outputs.md) - examples for every stage, written for non-computational readers
 - [Inputs](#inputs)
 - [Parameters](#parameters)
 - [Outputs](#outputs)
@@ -93,21 +94,31 @@ and script did not change.
 ### Samplesheet (`assets/samplesheet.csv`)
 
 ```csv
-sample,bam,pod5,aligned
-control,resources/reads/control.bam,,false
-treated,resources/reads/treated.bam,,false
+sample,data,aligned
+control,resources/reads/control.bam,false
+treated,resources/reads/treated.bam,false
 ```
 
 | Column    | Meaning                                                                 |
 |-----------|-------------------------------------------------------------------------|
 | `sample`  | Unique sample name, used for output file names.                          |
-| `bam`     | Basecalled BAM (with `MM`/`ML` tags). May be unaligned or already aligned.|
-| `pod5`    | Directory of POD5 files. If set, the sample is basecalled first.         |
-| `aligned` | `true` when `bam` is already sorted against the reference: only re-sorts.|
+| `data`    | Path to a BAM file or a POD5 directory - detected automatically.          |
+| `aligned` | `true` when the BAM is already sorted against the reference: only re-sorts.|
 
-Either `bam` or `pod5` (or both) must be set. Rows with `pod5` go through
-`BASECALL`; rows with `bam` skip it. Both routes merge back into one channel
-of BAMs for alignment.
+If a sample has both sources, name them explicitly instead of `data`:
+
+```csv
+sample,bam,pod5,aligned
+control,resources/reads/control.bam,,false
+raw,,resources/pod5/raw_run,false
+```
+
+Rows with `pod5` go through `BASECALL`; rows with `bam` skip it. Both routes
+merge back into one channel of BAMs for alignment. Missing or invalid rows stop
+the run with a message naming the sample.
+
+For a visual walkthrough of every file at every stage, see
+[docs/inputs-outputs.md](docs/inputs-outputs.md).
 
 ### Reference
 
